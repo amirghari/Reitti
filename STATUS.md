@@ -137,9 +137,9 @@ If this date is not today, the daily check did not run: look at the workflow.
 <!-- liveness:end -->
 
 <!-- reverify:start (written monthly by .github/workflows/directory-reverify.yml; not edited by hand) -->
-## Directory re-verification, monthly: 2026-11-17
+## Directory re-verification, monthly: 2026-12-01
 
-Checked at 09:55 UTC ([run](https://github.com/amirghari/Reitti/actions/runs/44060016158)): 0 changed, 4 to read by hand, 19 hold. Nothing is re-dated by this job: a person re-reads each flagged page, updates the entry and re-dates it.
+Checked at 23:27 UTC ([run](https://github.com/amirghari/Reitti/actions/runs/46769850569)): 0 changed, 4 to read by hand, 19 hold. Nothing is re-dated by this job: a person re-reads each flagged page, updates the entry and re-dates it.
 
 ### Changed: re-read these (0)
 
