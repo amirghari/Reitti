@@ -68,7 +68,7 @@ test.describe('/why', () => {
     await page.goto('/why');
     // The preview banner is gone (D-43); the review status is in the footer.
     await expect(page.locator('.provisional-banner')).toHaveCount(0);
-    await expect(page.locator('.footer-credit')).toContainText('in progress');
+    await expect(page.locator('.footer-credit')).toContainText('began on 3 December 2026 and is not finished');
     await page.locator('.language-switch').getByRole('button', { name: 'Suomi' }).click();
     await expect(page).toHaveURL(/\/fi\/miksi$/);
     await crisisControl(page).click();

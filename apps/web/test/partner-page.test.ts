@@ -35,10 +35,11 @@ describe('the partner page', () => {
     expect(html).toContain('href="mailto:tietosuoja@mielenreitti.fi"');
   });
 
-  it('says the Finnish review is booked, not in progress (Amir, 14.11.2026; 3 December since 23.11.2026)', () => {
+  it('says the Finnish review began on 3 December 2026 and is not finished (Amir, 3.12.2026)', () => {
     expect(html).toContain(
-      '<strong>A review by a Finland-registered psychologist is booked for 3 December 2026 and not yet done.</strong>',
+      '<strong>A review by a Finland-registered psychologist began on 3 December 2026 and is not finished.</strong>',
     );
+    expect(html).not.toContain('booked');
     expect(html).not.toContain('in progress');
   });
 

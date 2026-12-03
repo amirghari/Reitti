@@ -19,7 +19,7 @@ test.describe('/about', () => {
       if (language === 'en') {
         await expect(page.locator('main')).toContainText('Amir Ghari');
         await expect(page.locator('.about-review')).toHaveText(
-          'Mielenreitti gives guidance, not a diagnosis. The routing rules were reviewed by Yasin Najafizadegan, PhD (licensed outside Finland); a review by a Finland-registered psychologist is in progress.',
+          'Mielenreitti gives guidance, not a diagnosis. The routing rules were reviewed by Yasin Najafizadegan, PhD (licensed outside Finland); a review by a Finland-registered psychologist began on 3 December 2026 and is not finished.',
         );
         await expectNoA11yViolations(page, testInfo, 'about page');
       }
@@ -51,7 +51,7 @@ test.describe('the preview banner is gone (D-43)', () => {
     await openHome(page);
     const line = page.locator('.hero-review');
     await expect(line).toContainText('Mielenreitti gives guidance, not a diagnosis.');
-    await expect(line).toContainText('A review by a Finland-registered psychologist is in progress.');
+    await expect(line).toContainText('A review by a Finland-registered psychologist began on 3 December 2026 and is not finished.');
     // Plain text: the hero keeps its one button and one link (D-32).
     await expect(line.locator('a')).toHaveCount(0);
     await page.locator('.app-footer').getByRole('link', { name: 'About', exact: true }).click();

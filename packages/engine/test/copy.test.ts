@@ -153,9 +153,10 @@ describe('the landing page is a front door, not a wall of text (D-32)', () => {
   it('keeps both facts in the reviewer line', () => {
     // Shorter must not mean less honest: who reviewed it, and that the review by
     // someone registered in Finland is not finished (D-43, 9.11.2026: "in
-    // progress", replacing "No clinician registered in Finland has").
+    // progress", replacing "No clinician registered in Finland has"; on 3.12.2026,
+    // once the review had begun, "began on 3 December 2026 and is not finished").
     expect(ui['home.trust.reviewer']).toMatch(/Yasin Najafizadegan, PhD/);
-    expect(ui['home.trust.reviewer']).toMatch(/A review by a Finland-registered psychologist is in progress/);
+    expect(ui['home.trust.reviewer']).toMatch(/A review by a Finland-registered psychologist began on 3 December 2026 and is not finished/);
     expect(ui['home.trust.reviewer']).toMatch(/guidance, not a diagnosis/);
   });
 });
