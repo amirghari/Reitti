@@ -2870,9 +2870,12 @@ h4 {
   margin-bottom: 0.4rem;
 }
 
-/* Where a "shown above" link lands: clear of the sticky header. */
+/* Where a "shown above" link lands: clear of the sticky header, whose height
+   App publishes as --header-h. It wraps on a phone (about 194px on a Pixel 5,
+   217px on an iPhone 13, measured 3.12.2026), so a fixed offset that cleared
+   the 82px desktop header left the card under it. */
 .option-card[id] {
-  scroll-margin-top: 6.5rem;
+  scroll-margin-top: calc(var(--header-h, 6.5rem) + 1.25rem);
 }
 
 /* A service whose full card is already higher up the result: one line. */
