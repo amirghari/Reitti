@@ -10,8 +10,9 @@
  * 17.11 once the job had run (Amir). On 23.11 "Nobody pays to be listed or to be
  * shown first" became "Nobody can pay to be shown first" (Amir). On 24.11, once
  * Nyyti had agreed in writing, "How to link to it" gained one sentence saying
- * Nyyti links to us, with a link to its page (Amir). The draft's preface is for
- * Amir and is not on the page.
+ * Nyyti links to us, with a link to its page (Amir). On 3.12, once the review call
+ * had happened, the review "began on 3 December 2026 and is not finished" (Amir).
+ * The draft's preface is for Amir and is not on the page.
  *
  * English only for now: Finnish and Swedish follow the native reviewers. In the
  * sitemap and llms.txt, and linked from the app's footer ("For partners", #46).
@@ -109,7 +110,7 @@ export const SECTIONS: Section[] = [
       {
         list: [
           'The routing rules were reviewed by Yasin Najafizadegan, PhD, a psychologist licensed outside Finland.',
-          '**A review by a Finland-registered psychologist is booked for 3 December 2026 and not yet done.** Until it is, the rules have not been clinically reviewed in Finland. We will update this page when it is done, and we can tell you directly if you ask.',
+          '**A review by a Finland-registered psychologist began on 3 December 2026 and is not finished.** Until it is, no clinician registered in Finland has signed off the rules. We will update this page when it is done, and we can tell you directly if you ask.',
           'The crisis numbers were confirmed by MIELI (above).',
         ],
       },
