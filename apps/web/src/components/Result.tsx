@@ -17,9 +17,11 @@
  * The print view is the client-side PDF export from architecture v2 §7: produced
  * from on-device data by the browser, so it adds no health-data liability.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
+  entriesForRung,
   fittingRungs,
+  humanOptionFor,
   type AgeBand,
   type Budget,
   type RoutingOutput,
@@ -28,7 +30,7 @@ import {
   mayAskForRating,
 } from '@reitti/engine';
 import type { RatingContext } from '@reitti/engine';
-import { feedback, instrumentById, ladder } from '../config';
+import { directory, feedback, humanFallback, instrumentById, ladder } from '../config';
 import { t } from '../i18n';
 import { Rating } from './Rating';
 import { Feedback } from './Feedback';
@@ -36,7 +38,7 @@ import { RECOMMEND_RUNG } from '../flags';
 import { Options } from './Options';
 import { HumanOption } from './HumanOption';
 import { LadderOverview } from './LadderOverview';
-import { WhileYouWait, isReferralRung } from './WhileYouWait';
+import { WhileYouWait, isReferralRung, whileYouWaitEntries } from './WhileYouWait';
 import { GroupWaitlist } from './GroupWaitlist';
 
 interface ResultProps {
@@ -75,6 +77,27 @@ export function Result({
   notOfferedInLanguage = [],
 }: ResultProps) {
   const fitting = fittingRungs(routing, ladder);
+
+  // "Save or print this summary" is what someone hands a professional, so it
+  // prints what is folded too: the reasons, the ladder with its costs and each
+  // card's details. Opened for the print, closed again after.
+  useEffect(() => {
+    let opened: HTMLDetailsElement[] = [];
+    const open = () => {
+      opened = [...document.querySelectorAll<HTMLDetailsElement>('.result-more:not([open]), .option-details:not([open])')];
+      for (const d of opened) d.open = true;
+    };
+    const close = () => {
+      for (const d of opened) d.open = false;
+      opened = [];
+    };
+    window.addEventListener('beforeprint', open);
+    window.addEventListener('afterprint', close);
+    return () => {
+      window.removeEventListener('beforeprint', open);
+      window.removeEventListener('afterprint', close);
+    };
+  }, []);
 
   // The budget the person is exploring with right now. Starts at what they told
   // us and can be changed here — a reordering is more honestly explained by
@@ -127,40 +150,6 @@ export function Result({
         />
       )}
 
-      {/* The clinician's sign-off line, shown to the person unchanged. One string,
-          so the explanation can never drift from the rule that actually fired.
-          With the flag off these lines explain how the *set* was assembled — which
-          is what actually happened — so the heading says "these", not "this". */}
-      {routing.reasons.length > 0 && (
-        <div className="reasons">
-          <p className="reasons-label">{t('result.howChosen')}</p>
-          <ul>
-            {routing.reasons.map((reason) => (
-              <li key={reason}>{reason}</li>
-            ))}
-          </ul>
-          <p className="reasons-foot">{t('result.howChosen.foot')}</p>
-          {/* The natural place for it: somebody reading why they were routed
-              here is the person most likely to want the whole mechanism. */}
-          <button type="button" className="link" onClick={onHowItWorks}>
-            {t('howItWorks.navLabel')}
-          </button>
-        </div>
-      )}
-
-      {routing.providerTags.length > 0 && (
-        <div className="tags">
-          <p className="tags-label">{t('result.tags.heading')}</p>
-          <ul>
-            {routing.providerTags.map((tag) => (
-              <li key={tag} className="tag">
-                {TAG_COPY[tag] ?? tag}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
       <div style={{ marginTop: '2rem' }}>
         <p className="tags-label" style={{ marginTop: 0 }}>
           {t('result.band.heading')}
@@ -182,9 +171,51 @@ export function Result({
         })}
       </div>
 
-      {/* A2: the whole ladder with what each step costs. Budget reorders it and
-          never shortens it — invariant 7. */}
-      <LadderOverview budget={exploredBudget} onBudgetChange={setExploredBudget} />
+      {/* Amir, 3.12.2026: the parts most people skip, folded under one line.
+          Band and reflection stay above and the scope statement below, in view
+          (CLAUDE.md: a result shows band + reflection and carries the scope
+          statement). Folded, not removed: one tap opens all of it. */}
+      <details className="result-more">
+        <summary>{t('result.more')}</summary>
+        {/* The clinician's sign-off line, shown to the person unchanged. One string,
+            so the explanation can never drift from the rule that actually fired.
+            With the flag off these lines explain how the *set* was assembled — which
+            is what actually happened — so the heading says "these", not "this". */}
+        {routing.reasons.length > 0 && (
+          <div className="reasons">
+            <p className="reasons-label">{t('result.howChosen')}</p>
+            <ul>
+              {routing.reasons.map((reason) => (
+                <li key={reason}>{reason}</li>
+              ))}
+            </ul>
+            <p className="reasons-foot">{t('result.howChosen.foot')}</p>
+            {/* The natural place for it: somebody reading why they were routed
+                here is the person most likely to want the whole mechanism. */}
+            <button type="button" className="link" onClick={onHowItWorks}>
+              {t('howItWorks.navLabel')}
+            </button>
+          </div>
+        )}
+
+        {routing.providerTags.length > 0 && (
+          <div className="tags">
+            <p className="tags-label">{t('result.tags.heading')}</p>
+            <ul>
+              {routing.providerTags.map((tag) => (
+                <li key={tag} className="tag">
+                  {TAG_COPY[tag] ?? tag}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {/* A2: the whole ladder with what each step costs. Budget reorders it and
+            never shortens it — invariant 7. */}
+        <LadderOverview budget={exploredBudget} onBudgetChange={setExploredBudget} />
+
+      </details>
 
       <ScopeStatement />
 
@@ -250,6 +281,13 @@ function FittingRungs({
 }) {
   if (rungs.length === 0) return null;
 
+  // Amir, 3.12.2026: "While you wait" once, after the first referral rung, which
+  // still keeps every referral from standing alone (C2, invariant 16): the
+  // block is the same for every referral rung, so a second copy only repeated it.
+  const firstReferral = rungs.find((rung) => isReferralRung(rung.id))?.id;
+  const { firstAt, fullAt } = placements(rungs, firstReferral, { careLanguage, budget, ageBand });
+  const at = (here: string) => ({ firstAt, full: fullAt.get(here) ?? new Set<string>(), here });
+
   return (
     <section className="fitting" data-fitting-count={rungs.length}>
       <h2 className="fitting-heading">{t('result.fittingRungs.heading')}</h2>
@@ -269,6 +307,8 @@ function FittingRungs({
               budget={budget}
               ageBand={ageBand}
               detailed={rung.id === RUNG_TWO}
+              compact
+              placement={at(`rung:${rung.id}`)}
             />
             {/* A3: on the group rung itself, pooling is the point. */}
             {rung.id === 'group-therapy' && (
@@ -276,8 +316,14 @@ function FittingRungs({
             )}
             {/* C2: a referral is a queue. Nobody leaves this screen with only a
                 link to join it. */}
-            {isReferralRung(rung.id) && (
-              <WhileYouWait careLanguage={careLanguage} ageBand={ageBand} rungId={rung.id} />
+            {rung.id === firstReferral && (
+              <WhileYouWait
+                careLanguage={careLanguage}
+                ageBand={ageBand}
+                rungId={rung.id}
+                compact
+                placement={at(WYW)}
+              />
             )}
           </li>
         ))}
@@ -358,6 +404,44 @@ export function ScopeStatement() {
  * experience is a real choice and it should not need a click to see.
  */
 const RUNG_TWO = 'peer-community';
+
+const HUMAN = 'human';
+const WYW = 'while-you-wait';
+
+/**
+ * How each service is placed on the result, in page order: the person to talk
+ * to, then each fitting rung, with "While you wait" straight after the first
+ * referral rung. A service seen higher up becomes a one-line link, EXCEPT where
+ * that would leave a section with no card at all: then the section shows its
+ * cards in full. A rung of nothing but links would set it apart from the others,
+ * and with RECOMMEND_RUNG off no rung may carry a visual distinction (CLAUDE.md);
+ * the rung that collapsed was often the computed one.
+ *
+ * Computed up front rather than recorded while rendering, so a double render
+ * (StrictMode) cannot mark everything as already shown.
+ */
+function placements(
+  rungs: Rung[],
+  firstReferral: string | undefined,
+  { careLanguage, budget, ageBand }: { careLanguage: string; budget?: Budget; ageBand: AgeBand },
+): { firstAt: ReadonlyMap<string, string>; fullAt: ReadonlyMap<string, ReadonlySet<string>> } {
+  const firstAt = new Map<string, string>();
+  const fullAt = new Map<string, Set<string>>();
+  const place = (ids: string[], here: string) => {
+    const fresh = ids.filter((id) => !firstAt.has(id));
+    fullAt.set(here, new Set(fresh.length > 0 ? fresh : ids));
+    for (const id of fresh) firstAt.set(id, here);
+  };
+  place([humanOptionFor(directory, careLanguage, ageBand, humanFallback).id], HUMAN);
+  for (const rung of rungs) {
+    place(entriesForRung(directory, rung.id, { careLanguage, budget, ageBand }).map((e) => e.id), `rung:${rung.id}`);
+    if (rung.id === firstReferral) {
+      const { selfHelp, peer } = whileYouWaitEntries(ageBand);
+      place([...selfHelp, ...peer].map((e) => e.id), WYW);
+    }
+  }
+  return { firstAt, fullAt };
+}
 
 /** Plain-language tag copy. Tags come from config; unknown ones fall back to the raw id. */
 const TAG_COPY: Record<string, string> = {

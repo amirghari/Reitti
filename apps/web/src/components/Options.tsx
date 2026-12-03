@@ -23,9 +23,43 @@ interface OptionsProps {
   ageBand?: AgeBand;
   /** Rung 2 shows who-answers and anonymity on the card, not behind a disclosure. */
   detailed?: boolean;
+  /** Fold the secondary facts away (result screen; never a talking-support entry). */
+  compact?: boolean;
+  /** The result screen's map of where each service first appears; see `ResultPlacement`. */
+  placement?: ResultPlacement;
 }
 
-export function Options({ rungId, careLanguage, budget, ageBand, detailed }: OptionsProps) {
+/**
+ * How the result screen places each service (Amir, 3.12.2026: no service
+ * repeated). `firstAt` maps an entry id to the section where it first appears
+ * in full, which is where "shown above" links land. `full` is what this section
+ * shows as cards; anything else here is a one-line link up to its card. Nothing
+ * leaves a list: the entry is still named where it fits, only not twice in full.
+ */
+export interface ResultPlacement {
+  firstAt: ReadonlyMap<string, string>;
+  full: ReadonlySet<string>;
+  here: string;
+}
+
+/** Card or one-line link, and whether the card carries the anchor. */
+export function placed(placement: ResultPlacement | undefined, entryId: string): { asCard: boolean; anchorId?: string } {
+  if (!placement) return { asCard: true };
+  if (!placement.full.has(entryId)) return { asCard: false };
+  return { asCard: true, anchorId: placement.firstAt.get(entryId) === placement.here ? resultAnchor(entryId) : undefined };
+}
+
+/** The anchor a "shown above" line links to. */
+export const resultAnchor = (entryId: string) => `result-svc-${entryId}`;
+
+/**
+ * Talking support keeps every fact on the card wherever it appears: CLAUDE.md
+ * says each rung-2 entry shows who runs it, hours, language, anonymity, who
+ * answers and its check date "on the card and not behind a disclosure".
+ */
+export const isTalkingSupport = (entry: DirectoryEntry) => entry.rungs.includes('peer-community');
+
+export function Options({ rungId, careLanguage, budget, ageBand, detailed, compact, placement }: OptionsProps) {
   const entries = entriesForRung(directory, rungId, { careLanguage, budget, ageBand });
 
   if (entries.length === 0) {
@@ -34,10 +68,31 @@ export function Options({ rungId, careLanguage, budget, ageBand, detailed }: Opt
 
   return (
     <ul className="option-list" data-rung={rungId}>
-      {entries.map((entry) => (
-        <OptionCard key={entry.id} entry={entry} careLanguage={careLanguage} detailed={detailed} />
-      ))}
+      {entries.map((entry) => {
+        const { asCard, anchorId } = placed(placement, entry.id);
+        return asCard ? (
+          <OptionCard
+            key={entry.id}
+            entry={entry}
+            careLanguage={careLanguage}
+            detailed={detailed}
+            compact={compact}
+            anchorId={anchorId}
+          />
+        ) : (
+          <OptionRef key={entry.id} entry={entry} />
+        );
+      })}
     </ul>
+  );
+}
+
+/** A service whose full card is already higher up the result screen. */
+export function OptionRef({ entry }: { entry: DirectoryEntry }) {
+  return (
+    <li className="option-ref" data-entry-ref={entry.id}>
+      <a href={`#${resultAnchor(entry.id)}`}>{t(entry.nameRef)}</a> {t('result.shownAbove')}
+    </li>
   );
 }
 
@@ -48,6 +103,8 @@ export function OptionCard({
   showCost = true,
   pageLink = false,
   revealIndex,
+  compact,
+  anchorId,
 }: {
   entry: DirectoryEntry;
   careLanguage: string;
@@ -68,6 +125,14 @@ export function OptionCard({
   pageLink?: boolean;
   /** Where a section deals its cards in on the landing page: this card's place. */
   revealIndex?: number;
+  /**
+   * Result screen only (Amir, 3.12.2026): who runs it, anonymity, the language
+   * and format tags and the check date go behind "Details". Ignored for a
+   * talking-support entry and for a `detailed` card (see `isTalkingSupport`).
+   */
+  compact?: boolean;
+  /** An id for "shown above" links to land on; result screen only. */
+  anchorId?: string;
 }) {
   // The engine's answer, which the ordering uses too: an entry whose languages
   // are not stated claims none, so it warns of no mismatch.
@@ -76,15 +141,64 @@ export function OptionCard({
   // says which language it opens in, before they click (Nyyti's English pages).
   const visit = visitLink(entry, uiLanguage());
   const visitLabel = visit.labelLanguage ? t(`directory.visitIn.${visit.labelLanguage}`) : t('directory.visit');
+  const folded = Boolean(compact) && !detailed && !isTalkingSupport(entry);
+
+  const operator = (
+    <p className="option-operator">
+      {t('directory.label.operator')}: {entry.operatorRef ? t(entry.operatorRef) : entry.operator}
+    </p>
+  );
+  const anonymity = (
+    <div>
+      <dt>{t('directory.label.anonymity')}</dt>
+      <dd>{t(entry.anonymityRef ?? `directory.anonymity.${entry.anonymity}`)}</dd>
+    </div>
+  );
+  // Languages and how you reach it, as tags rather than "Label: value" rows
+  // (D-37): they are short, repeated values that a reader scans, and the
+  // directory filters on exactly these. Each list carries its label for
+  // assistive tech. Not links, and no colour coding.
+  const tags = (
+    <div className="option-tags">
+      <ul className="option-chips" aria-label={t('directory.label.languages')} data-tags="languages">
+        {entry.languagesRef ? (
+          <li className="tag-chip">{t(entry.languagesRef)}</li>
+        ) : (
+          entry.languages.map((l) => (
+            <li key={l} className="tag-chip">
+              {t(`directory.language.${l}`)}
+            </li>
+          ))
+        )}
+      </ul>
+      <ul className="option-chips" aria-label={t('directory.label.formats')} data-tags="formats">
+        {entry.formats.map((f) => (
+          <li key={f} className="tag-chip">
+            {t(`directory.format.${f}`)}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+  // Shown, not hidden, everywhere but a folded result card: the date is the
+  // claim's expiry, and a person can see how old our information about a
+  // service actually is. Folded, it is one tap away under "Details".
+  const verified = (
+    <p className="option-verified mono">
+      {t('directory.verifiedOn')} <time dateTime={entry.verifiedOn}>{formatDate(entry.verifiedOn, uiLanguage())}</time>
+    </p>
+  );
 
   return (
     <li
+      id={anchorId}
       data-reveal={revealIndex === undefined ? undefined : 'card'}
       style={revealIndex === undefined ? undefined : ({ ['--i' as string]: revealIndex })}
       className="option-card"
       data-entry={entry.id}
       data-cost={entry.costBand}
       data-fallback={entry.fallbackOnly ? 'true' : undefined}
+      data-folded={folded ? 'true' : undefined}
     >
       <div className="option-head">
         <h4 className="option-name">{t(entry.nameRef)}</h4>
@@ -95,9 +209,7 @@ export function OptionCard({
         )}
       </div>
 
-      <p className="option-operator">
-        {t('directory.label.operator')}: {entry.operatorRef ? t(entry.operatorRef) : entry.operator}
-      </p>
+      {!folded && operator}
 
       {/* Who it is for, above the cost: a free group you are not eligible for is
           not free to you. Not a filter, since we never ask. */}
@@ -134,36 +246,10 @@ export function OptionCard({
             <dd>{t(`directory.whoAnswers.${entry.whoAnswers}`)}</dd>
           </div>
         )}
-        <div>
-          <dt>{t('directory.label.anonymity')}</dt>
-          <dd>{t(entry.anonymityRef ?? `directory.anonymity.${entry.anonymity}`)}</dd>
-        </div>
+        {!folded && anonymity}
       </dl>
 
-      {/* Languages and how you reach it, as tags rather than "Label: value"
-          rows (D-37): they are short, repeated values that a reader scans, and
-          the directory filters on exactly these. Each list carries its label
-          for assistive tech. Not links, and no colour coding. */}
-      <div className="option-tags">
-        <ul className="option-chips" aria-label={t('directory.label.languages')} data-tags="languages">
-          {entry.languagesRef ? (
-            <li className="tag-chip">{t(entry.languagesRef)}</li>
-          ) : (
-            entry.languages.map((l) => (
-              <li key={l} className="tag-chip">
-                {t(`directory.language.${l}`)}
-              </li>
-            ))
-          )}
-        </ul>
-        <ul className="option-chips" aria-label={t('directory.label.formats')} data-tags="formats">
-          {entry.formats.map((f) => (
-            <li key={f} className="tag-chip">
-              {t(`directory.format.${f}`)}
-            </li>
-          ))}
-        </ul>
-      </div>
+      {!folded && tags}
 
       {entry.hasConsentCode && (
         <p className="option-consent-code">{t('directory.terapianavigaattori.haveCode')}</p>
@@ -196,11 +282,21 @@ export function OptionCard({
         )}
       </p>
 
-      {/* Shown, not hidden: the date is the claim's expiry, and a person can see
-          how old our information about a service actually is. */}
-      <p className="option-verified mono">
-        {t('directory.verifiedOn')} <time dateTime={entry.verifiedOn}>{formatDate(entry.verifiedOn, uiLanguage())}</time>
-      </p>
+      {!folded && verified}
+
+      {folded && (
+        <details className="option-details">
+          <summary>
+            {t('directory.details')}
+            {/* Which service, for someone moving between controls by screen reader. */}
+            <span className="sr-only">: {t(entry.nameRef)}</span>
+          </summary>
+          {operator}
+          <dl className="option-facts">{anonymity}</dl>
+          {tags}
+          {verified}
+        </details>
+      )}
     </li>
   );
 }

@@ -2851,6 +2851,48 @@ h4 {
   padding-top: 0.7rem;
 }
 
+/* Result screen (Amir, 3.12.2026): the secondary facts of a non-talking-support
+   card, one tap away. Talking-support cards never fold (CLAUDE.md, rung 2). */
+.option-details {
+  margin: 0.7rem 0 0;
+}
+
+.option-details > summary,
+.result-more > summary {
+  color: var(--primary);
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  min-height: 24px;
+}
+
+.option-details[open] > summary {
+  margin-bottom: 0.4rem;
+}
+
+/* Where a "shown above" link lands: clear of the sticky header. */
+.option-card[id] {
+  scroll-margin-top: 6.5rem;
+}
+
+/* A service whose full card is already higher up the result: one line. */
+.option-ref {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  list-style: none;
+  padding: 0.35rem 0;
+}
+
+.result-more {
+  border-top: 1px solid var(--line);
+  margin-top: 2rem;
+  padding-top: 1rem;
+}
+
+.result-more > summary {
+  font-size: 0.95rem;
+}
+
 .option-consent-code {
   background: var(--tint);
   border-radius: 10px;

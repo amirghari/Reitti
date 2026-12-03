@@ -7,10 +7,10 @@
  * own, someone to talk to in the meantime, and — once slice S8 lands — the
  * option of putting your hand up for a group that does not exist yet.
  */
-import { servesAge, type AgeBand } from '@reitti/engine';
+import { servesAge, type AgeBand, type DirectoryEntry } from '@reitti/engine';
 import { directory, whileYouWait } from '../config';
 import { t } from '../i18n';
-import { OptionCard } from './Options';
+import { OptionCard, OptionRef, placed, type ResultPlacement } from './Options';
 import { GroupWaitlist } from './GroupWaitlist';
 
 /** The rung the poolable group topics hang off. */
@@ -21,25 +21,42 @@ export function isReferralRung(rungId: string): boolean {
   return whileYouWait.afterRungs.includes(rungId);
 }
 
-export function WhileYouWait({
-  careLanguage,
-  ageBand = '30-plus',
-  /** The rung this block follows — used to offer the groups that fit it. */
-  rungId,
-}: {
-  careLanguage: string;
-  ageBand?: AgeBand;
-  rungId?: string;
-}) {
+/** The services this block offers for an age band, in the order it shows them. */
+export function whileYouWaitEntries(ageBand: AgeBand): { selfHelp: DirectoryEntry[]; peer: DirectoryEntry[] } {
   const byId = (ids: string[]) =>
     ids
       .map((id) => directory.find((e) => e.id === id))
       .filter((e): e is NonNullable<typeof e> => e !== undefined)
       .filter((e) => !e.fallbackOnly)
       .filter((e) => servesAge(e, ageBand));
+  return { selfHelp: byId(whileYouWait.selfHelpEntryIds), peer: byId(whileYouWait.peerEntryIds).slice(0, 2) };
+}
 
-  const selfHelp = byId(whileYouWait.selfHelpEntryIds);
-  const peer = byId(whileYouWait.peerEntryIds).slice(0, 2);
+export function WhileYouWait({
+  careLanguage,
+  ageBand = '30-plus',
+  /** The rung this block follows — used to offer the groups that fit it. */
+  rungId,
+  compact,
+  placement,
+}: {
+  careLanguage: string;
+  ageBand?: AgeBand;
+  rungId?: string;
+  /** Result screen: fold secondary facts on cards that are not talking support. */
+  compact?: boolean;
+  /** Result screen: a service already shown in full higher up becomes a link to it. */
+  placement?: ResultPlacement;
+}) {
+  const { selfHelp, peer } = whileYouWaitEntries(ageBand);
+  const card = (entry: DirectoryEntry) => {
+    const { asCard, anchorId } = placed(placement, entry.id);
+    return asCard ? (
+      <OptionCard key={entry.id} entry={entry} careLanguage={careLanguage} compact={compact} anchorId={anchorId} />
+    ) : (
+      <OptionRef key={entry.id} entry={entry} />
+    );
+  };
 
   if (selfHelp.length === 0 && peer.length === 0 && !rungId) return null;
 
@@ -52,9 +69,7 @@ export function WhileYouWait({
         <>
           <p className="while-you-wait-label">{t('whileYouWait.selfHelp')}</p>
           <ul className="option-list">
-            {selfHelp.map((entry) => (
-              <OptionCard key={entry.id} entry={entry} careLanguage={careLanguage} />
-            ))}
+            {selfHelp.map(card)}
           </ul>
         </>
       )}
@@ -63,9 +78,7 @@ export function WhileYouWait({
         <>
           <p className="while-you-wait-label">{t('whileYouWait.peer')}</p>
           <ul className="option-list">
-            {peer.map((entry) => (
-              <OptionCard key={entry.id} entry={entry} careLanguage={careLanguage} />
-            ))}
+            {peer.map(card)}
           </ul>
         </>
       )}
