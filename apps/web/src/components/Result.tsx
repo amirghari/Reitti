@@ -17,7 +17,7 @@
  * The print view is the client-side PDF export from architecture v2 §7: produced
  * from on-device data by the browser, so it adds no health-data liability.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   entriesForRung,
   fittingRungs,
@@ -77,6 +77,27 @@ export function Result({
   notOfferedInLanguage = [],
 }: ResultProps) {
   const fitting = fittingRungs(routing, ladder);
+
+  // "Save or print this summary" is what someone hands a professional, so it
+  // prints what is folded too: the reasons, the ladder with its costs and each
+  // card's details. Opened for the print, closed again after.
+  useEffect(() => {
+    let opened: HTMLDetailsElement[] = [];
+    const open = () => {
+      opened = [...document.querySelectorAll<HTMLDetailsElement>('.result-more:not([open]), .option-details:not([open])')];
+      for (const d of opened) d.open = true;
+    };
+    const close = () => {
+      for (const d of opened) d.open = false;
+      opened = [];
+    };
+    window.addEventListener('beforeprint', open);
+    window.addEventListener('afterprint', close);
+    return () => {
+      window.removeEventListener('beforeprint', open);
+      window.removeEventListener('afterprint', close);
+    };
+  }, []);
 
   // The budget the person is exploring with right now. Starts at what they told
   // us and can be changed here — a reordering is more honestly explained by
@@ -264,7 +285,8 @@ function FittingRungs({
   // still keeps every referral from standing alone (C2, invariant 16): the
   // block is the same for every referral rung, so a second copy only repeated it.
   const firstReferral = rungs.find((rung) => isReferralRung(rung.id))?.id;
-  const firstAt = firstAppearances(rungs, firstReferral, { careLanguage, budget, ageBand });
+  const { firstAt, fullAt } = placements(rungs, firstReferral, { careLanguage, budget, ageBand });
+  const at = (here: string) => ({ firstAt, full: fullAt.get(here) ?? new Set<string>(), here });
 
   return (
     <section className="fitting" data-fitting-count={rungs.length}>
@@ -286,7 +308,7 @@ function FittingRungs({
               ageBand={ageBand}
               detailed={rung.id === RUNG_TWO}
               compact
-              placement={{ firstAt, here: `rung:${rung.id}` }}
+              placement={at(`rung:${rung.id}`)}
             />
             {/* A3: on the group rung itself, pooling is the point. */}
             {rung.id === 'group-therapy' && (
@@ -300,7 +322,7 @@ function FittingRungs({
                 ageBand={ageBand}
                 rungId={rung.id}
                 compact
-                placement={{ firstAt, here: WYW }}
+                placement={at(WYW)}
               />
             )}
           </li>
@@ -387,29 +409,38 @@ const HUMAN = 'human';
 const WYW = 'while-you-wait';
 
 /**
- * Where each service first appears on the result, in page order: the person to
- * talk to, then each fitting rung, with "While you wait" straight after the
- * first referral rung. Computed up front rather than recorded while rendering,
- * so a double render (StrictMode) cannot mark everything as already shown.
+ * How each service is placed on the result, in page order: the person to talk
+ * to, then each fitting rung, with "While you wait" straight after the first
+ * referral rung. A service seen higher up becomes a one-line link, EXCEPT where
+ * that would leave a section with no card at all: then the section shows its
+ * cards in full. A rung of nothing but links would set it apart from the others,
+ * and with RECOMMEND_RUNG off no rung may carry a visual distinction (CLAUDE.md);
+ * the rung that collapsed was often the computed one.
+ *
+ * Computed up front rather than recorded while rendering, so a double render
+ * (StrictMode) cannot mark everything as already shown.
  */
-function firstAppearances(
+function placements(
   rungs: Rung[],
   firstReferral: string | undefined,
   { careLanguage, budget, ageBand }: { careLanguage: string; budget?: Budget; ageBand: AgeBand },
-): ReadonlyMap<string, string> {
+): { firstAt: ReadonlyMap<string, string>; fullAt: ReadonlyMap<string, ReadonlySet<string>> } {
   const firstAt = new Map<string, string>();
-  const note = (ids: string[], here: string) => {
-    for (const id of ids) if (!firstAt.has(id)) firstAt.set(id, here);
+  const fullAt = new Map<string, Set<string>>();
+  const place = (ids: string[], here: string) => {
+    const fresh = ids.filter((id) => !firstAt.has(id));
+    fullAt.set(here, new Set(fresh.length > 0 ? fresh : ids));
+    for (const id of fresh) firstAt.set(id, here);
   };
-  note([humanOptionFor(directory, careLanguage, ageBand, humanFallback).id], HUMAN);
+  place([humanOptionFor(directory, careLanguage, ageBand, humanFallback).id], HUMAN);
   for (const rung of rungs) {
-    note(entriesForRung(directory, rung.id, { careLanguage, budget, ageBand }).map((e) => e.id), `rung:${rung.id}`);
+    place(entriesForRung(directory, rung.id, { careLanguage, budget, ageBand }).map((e) => e.id), `rung:${rung.id}`);
     if (rung.id === firstReferral) {
       const { selfHelp, peer } = whileYouWaitEntries(ageBand);
-      note([...selfHelp, ...peer].map((e) => e.id), WYW);
+      place([...selfHelp, ...peer].map((e) => e.id), WYW);
     }
   }
-  return firstAt;
+  return { firstAt, fullAt };
 }
 
 /** Plain-language tag copy. Tags come from config; unknown ones fall back to the raw id. */

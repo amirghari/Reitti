@@ -2870,6 +2870,11 @@ h4 {
   margin-bottom: 0.4rem;
 }
 
+/* Where a "shown above" link lands: clear of the sticky header. */
+.option-card[id] {
+  scroll-margin-top: 6.5rem;
+}
+
 /* A service whose full card is already higher up the result: one line. */
 .option-ref {
   font-size: 0.88rem;

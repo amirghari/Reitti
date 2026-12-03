@@ -30,14 +30,23 @@ interface OptionsProps {
 }
 
 /**
- * Where each service first appears on the result screen (Amir, 3.12.2026: no
- * service repeated). `firstAt` maps an entry id to the section that shows its
- * full card; any later section shows a one-line link up to it instead. Nothing
+ * How the result screen places each service (Amir, 3.12.2026: no service
+ * repeated). `firstAt` maps an entry id to the section where it first appears
+ * in full, which is where "shown above" links land. `full` is what this section
+ * shows as cards; anything else here is a one-line link up to its card. Nothing
  * leaves a list: the entry is still named where it fits, only not twice in full.
  */
 export interface ResultPlacement {
   firstAt: ReadonlyMap<string, string>;
+  full: ReadonlySet<string>;
   here: string;
+}
+
+/** Card or one-line link, and whether the card carries the anchor. */
+export function placed(placement: ResultPlacement | undefined, entryId: string): { asCard: boolean; anchorId?: string } {
+  if (!placement) return { asCard: true };
+  if (!placement.full.has(entryId)) return { asCard: false };
+  return { asCard: true, anchorId: placement.firstAt.get(entryId) === placement.here ? resultAnchor(entryId) : undefined };
 }
 
 /** The anchor a "shown above" line links to. */
@@ -59,20 +68,21 @@ export function Options({ rungId, careLanguage, budget, ageBand, detailed, compa
 
   return (
     <ul className="option-list" data-rung={rungId}>
-      {entries.map((entry) =>
-        placement && placement.firstAt.get(entry.id) !== placement.here ? (
-          <OptionRef key={entry.id} entry={entry} />
-        ) : (
+      {entries.map((entry) => {
+        const { asCard, anchorId } = placed(placement, entry.id);
+        return asCard ? (
           <OptionCard
             key={entry.id}
             entry={entry}
             careLanguage={careLanguage}
             detailed={detailed}
             compact={compact}
-            anchorId={placement ? resultAnchor(entry.id) : undefined}
+            anchorId={anchorId}
           />
-        ),
-      )}
+        ) : (
+          <OptionRef key={entry.id} entry={entry} />
+        );
+      })}
     </ul>
   );
 }
@@ -276,7 +286,11 @@ export function OptionCard({
 
       {folded && (
         <details className="option-details">
-          <summary>{t('directory.details')}</summary>
+          <summary>
+            {t('directory.details')}
+            {/* Which service, for someone moving between controls by screen reader. */}
+            <span className="sr-only">: {t(entry.nameRef)}</span>
+          </summary>
           {operator}
           <dl className="option-facts">{anonymity}</dl>
           {tags}

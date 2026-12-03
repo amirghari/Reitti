@@ -10,7 +10,7 @@
 import { servesAge, type AgeBand, type DirectoryEntry } from '@reitti/engine';
 import { directory, whileYouWait } from '../config';
 import { t } from '../i18n';
-import { OptionCard, OptionRef, resultAnchor, type ResultPlacement } from './Options';
+import { OptionCard, OptionRef, placed, type ResultPlacement } from './Options';
 import { GroupWaitlist } from './GroupWaitlist';
 
 /** The rung the poolable group topics hang off. */
@@ -49,18 +49,14 @@ export function WhileYouWait({
   placement?: ResultPlacement;
 }) {
   const { selfHelp, peer } = whileYouWaitEntries(ageBand);
-  const card = (entry: DirectoryEntry) =>
-    placement && placement.firstAt.get(entry.id) !== placement.here ? (
-      <OptionRef key={entry.id} entry={entry} />
+  const card = (entry: DirectoryEntry) => {
+    const { asCard, anchorId } = placed(placement, entry.id);
+    return asCard ? (
+      <OptionCard key={entry.id} entry={entry} careLanguage={careLanguage} compact={compact} anchorId={anchorId} />
     ) : (
-      <OptionCard
-        key={entry.id}
-        entry={entry}
-        careLanguage={careLanguage}
-        compact={compact}
-        anchorId={placement ? resultAnchor(entry.id) : undefined}
-      />
+      <OptionRef key={entry.id} entry={entry} />
     );
+  };
 
   if (selfHelp.length === 0 && peer.length === 0 && !rungId) return null;
 

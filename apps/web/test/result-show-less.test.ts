@@ -13,7 +13,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
-import { route, type AgeBand, type Budget, type Duration, type RoutingInput } from '@reitti/engine';
+import { route, type AgeBand, type Budget, type Duration, type RoutingInput, type SafetyFlag } from '@reitti/engine';
 import { Result } from '../src/components/Result';
 import { directory, ladder, rules } from '../src/config';
 import { setUiLanguage, t } from '../src/i18n';
@@ -21,13 +21,23 @@ import { setUiLanguage, t } from '../src/i18n';
 const LANGS = ['en', 'fi', 'sv'] as const;
 const DURATIONS: Duration[] = ['under-a-month', '1-6-months', '6-12-months', 'over-a-year'];
 const AGES: AgeBand[] = ['18-29', '30-plus'];
-const BUDGETS: Budget[] = ['none', 'flexible'];
+const BUDGETS: Budget[] = ['none', 'low', 'moderate', 'flexible'];
+const DOMAINS = ['mood', 'anxiety', 'social'];
+const FLAGS: SafetyFlag[][] = [[], ['trauma' as SafetyFlag], ['substance' as SafetyFlag]];
 
 afterEach(() => setUiLanguage('en'));
 
-function render(severity: number, duration: Duration, lang: (typeof LANGS)[number], ageBand: AgeBand, budget: Budget) {
+function render(
+  severity: number,
+  duration: Duration,
+  lang: (typeof LANGS)[number],
+  ageBand: AgeBand,
+  budget: Budget,
+  primaryDomain = 'mood',
+  safetyFlags: SafetyFlag[] = [],
+) {
   setUiLanguage(lang);
-  const input: RoutingInput = { severity, primaryDomain: 'mood', duration, budget, language: lang, safetyFlags: [], ageBand };
+  const input: RoutingInput = { severity, primaryDomain, duration, budget, language: lang, safetyFlags, ageBand };
   const routing = route(input, rules as never, ladder as never);
   return renderToStaticMarkup(
     createElement(Result, {
@@ -48,10 +58,22 @@ function* cases() {
     for (let severity = 0; severity <= 4; severity++)
       for (const duration of DURATIONS)
         for (const ageBand of AGES)
-          for (const budget of BUDGETS) yield { lang, severity, duration, ageBand, budget, html: render(severity, duration, lang, ageBand, budget) };
+          for (const budget of BUDGETS)
+            for (const domain of DOMAINS)
+              for (const flags of FLAGS)
+                yield {
+                  lang,
+                  severity,
+                  duration,
+                  ageBand,
+                  budget,
+                  domain,
+                  flags: flags.join('+') || 'none',
+                  html: render(severity, duration, lang, ageBand, budget, domain, flags),
+                };
 }
 const ALL = [...cases()];
-const label = (c: (typeof ALL)[number]) => `${c.lang} s${c.severity} ${c.duration} ${c.ageBand} ${c.budget}`;
+const label = (c: (typeof ALL)[number]) => `${c.lang} s${c.severity} ${c.duration} ${c.ageBand} ${c.budget} ${c.domain} ${c.flags}`;
 
 const cardsOf = (html: string) => [...html.matchAll(/<li id="result-svc-([^"]+)"[^>]*class="option-card"/g)].map((m) => m[1]);
 /** Each result card's id, whole markup and position, matching nested <li> correctly. */
@@ -73,8 +95,8 @@ function cardBlocks(html: string): { id: string; html: string; at: number }[] {
 }
 const talking = new Set(directory.filter((e) => e.rungs.includes('peer-community')).map((e) => e.id));
 
-describe('no service appears twice in full', () => {
-  it('each full card once, and every "shown above" line points to a card higher up', () => {
+describe('no service repeated in full, and no step reduced to links', () => {
+  it('each anchor once, and every "shown above" line points to a card higher up', () => {
     for (const c of ALL) {
       const ids = cardsOf(c.html);
       expect(new Set(ids).size, label(c)).toBe(ids.length);
@@ -85,6 +107,21 @@ describe('no service appears twice in full', () => {
         expect(target, label(c)).toBeLessThan(m.index!);
       }
     }
+  });
+
+  // With RECOMMEND_RUNG off no rung may stand out (CLAUDE.md), and a rung of
+  // nothing but links would: so a rung whose services all appeared above keeps
+  // its cards. The review of #49 found the computed rung collapsing this way.
+  it('every fitting step shows at least one card', () => {
+    let repeatsSeen = 0;
+    for (const c of ALL) {
+      for (const m of c.html.matchAll(/<li class="fitting-rung" data-rung="([^"]+)"[^>]*>([\s\S]*?)(?=<li class="fitting-rung"|<\/ol>)/g)) {
+        const list = m[2].slice(m[2].indexOf('<ul class="option-list"'), m[2].indexOf('</ul>') + 5);
+        expect(list, `${label(c)} ${m[1]}`).toMatch(/class="option-card"/);
+        if (list.includes('option-ref')) repeatsSeen++;
+      }
+    }
+    expect(repeatsSeen).toBeGreaterThan(0);
   });
 
   it('the person to talk to is always a full card, first', () => {
@@ -129,11 +166,13 @@ describe('shorter cards, but never for talking support', () => {
         if (!card.html.includes('data-folded="true"')) continue;
         folded++;
         const id = card.id;
-        const m = card.html.match(/^([\s\S]*?)<details class="option-details"><summary>([^<]*)<\/summary>([\s\S]*?)<\/details>/);
+        const m = card.html.match(/^([\s\S]*?)<details class="option-details"><summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/);
         expect(m, `${label(c)} ${id}`).not.toBeNull();
         const [, shown, summary, hidden] = m!;
         expect(talking.has(id), id).toBe(false);
-        expect(summary).toBe(t('directory.details', c.lang));
+        // "Details", then the service's name for screen readers.
+        expect(summary.startsWith(t('directory.details', c.lang)), `${label(c)} ${id}`).toBe(true);
+        expect(summary, `${label(c)} ${id}`).toContain('class="sr-only"');
         for (const cls of ['option-name', 'option-cost', 'option-facts', 'option-link']) expect(shown, `${label(c)} ${id} ${cls}`).toContain(`class="${cls}`);
         for (const cls of ['option-operator', 'option-tags', 'option-verified']) expect(hidden, `${label(c)} ${id} ${cls}`).toContain(`class="${cls}`);
       }
