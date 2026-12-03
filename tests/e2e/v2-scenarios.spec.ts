@@ -147,6 +147,8 @@ test.describe('budget reorders the ladder and never shortens it', () => {
       await answerContext(page, { budget: 'none' });
       expect(await answerInstrumentsAt(page, 1)).toBe('result');
 
+      // The fold of 3.12.2026: these controls sit under "More about this result".
+      await page.locator('.result-more > summary').click();
       const ladder = page.locator('.ladder-overview .ladder-item');
       const all = await ladder.evaluateAll((els) => els.map((e) => e.getAttribute('data-rung')));
       expect(all).toHaveLength(6);
@@ -385,6 +387,8 @@ test.describe('"How Reitti decides" — the transparency page', () => {
     await answerContext(page, { domain: 'mood' });
     expect(await answerInstrumentsAt(page, 1, { avoidCrisisItem: true })).toBe('result');
 
+    // The fold of 3.12.2026: these controls sit under "More about this result".
+    await page.locator('.result-more > summary').click();
     await page.locator('.reasons').getByRole('button').click();
     await expect(page.locator('.how-it-works')).toBeVisible();
 

@@ -102,6 +102,9 @@ for (const language of LANGUAGES) {
 
       // The transparency page, reached from the result where somebody reading
       // "why this" is most likely to want the whole mechanism.
+      // The fold of 3.12.2026: these controls sit under "More about this result".
+      await page.locator('.result-more > summary').click();
+      await expectNoA11yViolations(page, 'result, More open', language);
       await page.locator('.reasons').getByRole('button').click();
       await expect(page.locator('.how-it-works')).toBeVisible();
       // The path builds on scroll; measure the composed page, not a frame of the

@@ -19,7 +19,9 @@
  */
 import { useState } from 'react';
 import {
+  entriesForRung,
   fittingRungs,
+  humanOptionFor,
   type AgeBand,
   type Budget,
   type RoutingOutput,
@@ -28,7 +30,7 @@ import {
   mayAskForRating,
 } from '@reitti/engine';
 import type { RatingContext } from '@reitti/engine';
-import { feedback, instrumentById, ladder } from '../config';
+import { directory, feedback, humanFallback, instrumentById, ladder } from '../config';
 import { t } from '../i18n';
 import { Rating } from './Rating';
 import { Feedback } from './Feedback';
@@ -36,7 +38,7 @@ import { RECOMMEND_RUNG } from '../flags';
 import { Options } from './Options';
 import { HumanOption } from './HumanOption';
 import { LadderOverview } from './LadderOverview';
-import { WhileYouWait, isReferralRung } from './WhileYouWait';
+import { WhileYouWait, isReferralRung, whileYouWaitEntries } from './WhileYouWait';
 import { GroupWaitlist } from './GroupWaitlist';
 
 interface ResultProps {
@@ -127,40 +129,6 @@ export function Result({
         />
       )}
 
-      {/* The clinician's sign-off line, shown to the person unchanged. One string,
-          so the explanation can never drift from the rule that actually fired.
-          With the flag off these lines explain how the *set* was assembled — which
-          is what actually happened — so the heading says "these", not "this". */}
-      {routing.reasons.length > 0 && (
-        <div className="reasons">
-          <p className="reasons-label">{t('result.howChosen')}</p>
-          <ul>
-            {routing.reasons.map((reason) => (
-              <li key={reason}>{reason}</li>
-            ))}
-          </ul>
-          <p className="reasons-foot">{t('result.howChosen.foot')}</p>
-          {/* The natural place for it: somebody reading why they were routed
-              here is the person most likely to want the whole mechanism. */}
-          <button type="button" className="link" onClick={onHowItWorks}>
-            {t('howItWorks.navLabel')}
-          </button>
-        </div>
-      )}
-
-      {routing.providerTags.length > 0 && (
-        <div className="tags">
-          <p className="tags-label">{t('result.tags.heading')}</p>
-          <ul>
-            {routing.providerTags.map((tag) => (
-              <li key={tag} className="tag">
-                {TAG_COPY[tag] ?? tag}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
       <div style={{ marginTop: '2rem' }}>
         <p className="tags-label" style={{ marginTop: 0 }}>
           {t('result.band.heading')}
@@ -182,9 +150,51 @@ export function Result({
         })}
       </div>
 
-      {/* A2: the whole ladder with what each step costs. Budget reorders it and
-          never shortens it — invariant 7. */}
-      <LadderOverview budget={exploredBudget} onBudgetChange={setExploredBudget} />
+      {/* Amir, 3.12.2026: the parts most people skip, folded under one line.
+          Band and reflection stay above and the scope statement below, in view
+          (CLAUDE.md: a result shows band + reflection and carries the scope
+          statement). Folded, not removed: one tap opens all of it. */}
+      <details className="result-more">
+        <summary>{t('result.more')}</summary>
+        {/* The clinician's sign-off line, shown to the person unchanged. One string,
+            so the explanation can never drift from the rule that actually fired.
+            With the flag off these lines explain how the *set* was assembled — which
+            is what actually happened — so the heading says "these", not "this". */}
+        {routing.reasons.length > 0 && (
+          <div className="reasons">
+            <p className="reasons-label">{t('result.howChosen')}</p>
+            <ul>
+              {routing.reasons.map((reason) => (
+                <li key={reason}>{reason}</li>
+              ))}
+            </ul>
+            <p className="reasons-foot">{t('result.howChosen.foot')}</p>
+            {/* The natural place for it: somebody reading why they were routed
+                here is the person most likely to want the whole mechanism. */}
+            <button type="button" className="link" onClick={onHowItWorks}>
+              {t('howItWorks.navLabel')}
+            </button>
+          </div>
+        )}
+
+        {routing.providerTags.length > 0 && (
+          <div className="tags">
+            <p className="tags-label">{t('result.tags.heading')}</p>
+            <ul>
+              {routing.providerTags.map((tag) => (
+                <li key={tag} className="tag">
+                  {TAG_COPY[tag] ?? tag}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {/* A2: the whole ladder with what each step costs. Budget reorders it and
+            never shortens it — invariant 7. */}
+        <LadderOverview budget={exploredBudget} onBudgetChange={setExploredBudget} />
+
+      </details>
 
       <ScopeStatement />
 
@@ -250,6 +260,12 @@ function FittingRungs({
 }) {
   if (rungs.length === 0) return null;
 
+  // Amir, 3.12.2026: "While you wait" once, after the first referral rung, which
+  // still keeps every referral from standing alone (C2, invariant 16): the
+  // block is the same for every referral rung, so a second copy only repeated it.
+  const firstReferral = rungs.find((rung) => isReferralRung(rung.id))?.id;
+  const firstAt = firstAppearances(rungs, firstReferral, { careLanguage, budget, ageBand });
+
   return (
     <section className="fitting" data-fitting-count={rungs.length}>
       <h2 className="fitting-heading">{t('result.fittingRungs.heading')}</h2>
@@ -269,6 +285,8 @@ function FittingRungs({
               budget={budget}
               ageBand={ageBand}
               detailed={rung.id === RUNG_TWO}
+              compact
+              placement={{ firstAt, here: `rung:${rung.id}` }}
             />
             {/* A3: on the group rung itself, pooling is the point. */}
             {rung.id === 'group-therapy' && (
@@ -276,8 +294,14 @@ function FittingRungs({
             )}
             {/* C2: a referral is a queue. Nobody leaves this screen with only a
                 link to join it. */}
-            {isReferralRung(rung.id) && (
-              <WhileYouWait careLanguage={careLanguage} ageBand={ageBand} rungId={rung.id} />
+            {rung.id === firstReferral && (
+              <WhileYouWait
+                careLanguage={careLanguage}
+                ageBand={ageBand}
+                rungId={rung.id}
+                compact
+                placement={{ firstAt, here: WYW }}
+              />
             )}
           </li>
         ))}
@@ -358,6 +382,35 @@ export function ScopeStatement() {
  * experience is a real choice and it should not need a click to see.
  */
 const RUNG_TWO = 'peer-community';
+
+const HUMAN = 'human';
+const WYW = 'while-you-wait';
+
+/**
+ * Where each service first appears on the result, in page order: the person to
+ * talk to, then each fitting rung, with "While you wait" straight after the
+ * first referral rung. Computed up front rather than recorded while rendering,
+ * so a double render (StrictMode) cannot mark everything as already shown.
+ */
+function firstAppearances(
+  rungs: Rung[],
+  firstReferral: string | undefined,
+  { careLanguage, budget, ageBand }: { careLanguage: string; budget?: Budget; ageBand: AgeBand },
+): ReadonlyMap<string, string> {
+  const firstAt = new Map<string, string>();
+  const note = (ids: string[], here: string) => {
+    for (const id of ids) if (!firstAt.has(id)) firstAt.set(id, here);
+  };
+  note([humanOptionFor(directory, careLanguage, ageBand, humanFallback).id], HUMAN);
+  for (const rung of rungs) {
+    note(entriesForRung(directory, rung.id, { careLanguage, budget, ageBand }).map((e) => e.id), `rung:${rung.id}`);
+    if (rung.id === firstReferral) {
+      const { selfHelp, peer } = whileYouWaitEntries(ageBand);
+      note([...selfHelp, ...peer].map((e) => e.id), WYW);
+    }
+  }
+  return firstAt;
+}
 
 /** Plain-language tag copy. Tags come from config; unknown ones fall back to the raw id. */
 const TAG_COPY: Record<string, string> = {

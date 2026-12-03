@@ -14,6 +14,8 @@
   "result.fittingRungs.heading": "These steps fit what you described",
   "result.fittingRungs.help": "They run from the lightest to the most intensive, not in order of preference. Which one is right depends on things this page cannot see, so read them and pick the one that sounds like you.",
   "result.youChoose": "You choose. Nothing here is booked, sent, or decided for you.",
+  "result.more": "More about this result",
+  "result.shownAbove": "is shown above on this page.",
   "result.howChosen": "How these were chosen",
   "result.howChosen.foot": "These are the rules a clinician approved, quoted as written. Nothing here was generated for you.",
   "result.band.heading": "What you answered",

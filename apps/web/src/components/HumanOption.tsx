@@ -12,7 +12,7 @@
 import { humanOptionFor, visitLink, type AgeBand } from '@reitti/engine';
 import { directory, humanFallback } from '../config';
 import { t, uiLanguage } from '../i18n';
-import { OptionCard } from './Options';
+import { OptionCard, resultAnchor } from './Options';
 
 export function HumanOption({
   careLanguage,
@@ -30,7 +30,9 @@ export function HumanOption({
       <p className="human-option-help">{t('human.help')}</p>
 
       <ul className="option-list">
-        <OptionCard entry={person} careLanguage={careLanguage} detailed />
+        {/* Always the first card on the result, so the one "shown above" lines
+            further down may point to. */}
+        <OptionCard entry={person} careLanguage={careLanguage} detailed anchorId={resultAnchor(person.id)} />
       </ul>
 
       {publicRoute && (
