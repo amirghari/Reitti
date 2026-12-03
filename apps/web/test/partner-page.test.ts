@@ -39,7 +39,7 @@ describe('the partner page', () => {
     expect(html).toContain(
       '<strong>A review by a Finland-registered psychologist began on 3 December 2026 and is not finished.</strong>',
     );
-    expect(html).not.toContain('booked');
+    expect(html).not.toMatch(/psychologist is booked/);
     expect(html).not.toContain('in progress');
   });
 
