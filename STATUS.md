@@ -1,4 +1,4 @@
-# Status, Reitti / Mielenreitti (updated 2.12.2026)
+# Status, Reitti / Mielenreitti (updated 3.12.2026)
 
 ## 0. From "Mielenreitti status" (https://claude.ai/artifact/XcVQUkZ1bW5MJF7qfX8UJB), read 24.11.2026 (rev 66)
 For the Reitti builder. Ticked on the page when done.
@@ -36,6 +36,7 @@ For the Reitti builder. Ticked on the page when done.
 - [ ] Later, not now: the pool counter, the share-code service
 
 ## 1. Waiting on Amir
+- **Proposals of 3.12 (nothing built):** `~/Desktop/Reitti/proposals-2026-12-03.md`. Life-situation question (reverses D-22/D-23), the statement page ("while waiting" waits for Hatty), the Minduu / MIELI Without Borders / capital-area walk-in report, showing less on the result screen, and therapist listings three ways (Minduu link with its €29/month fee stated; free self-listing; a paid listing where payment never changes order). Hatty's answers decide.
 - **Call with Hatty, Thu 3.12, 13:30–14:00:** one-page sheet at `~/Desktop/Reitti/hatty-call-2026-12-03.pdf` (made 2.12). After the call Amir sends her answers; then the review line on the site and a proposal for therapist self-submission. Nothing deploys without Amir's word.
 - **Decided 24.11:** the small footer on the guide and service pages stays as it is (no partners link there).
 - **Parked (Amir, 23.11):** therapist submissions until after the clinician call on 3.12; the professional pages stay blocked from production.
