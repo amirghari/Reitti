@@ -1499,7 +1499,7 @@ facts below are as Amir gave them, not read at source. Verification starts only 
    with no details. Probably `role: route` (D-14; CLAUDE.md on `role`). It belongs with the Espoo
    walk-in question already with the clinical reviewer, asked with the proposed Helsinki Mieppi
    entry (whether the Espoo and Vantaa–Kerava walk-ins should follow it). That proposal is with the
-   reviewer and kept outside this repository until her written answer; nothing about it is built.
+   reviewer and kept outside this repository until the reviewer's written answer; nothing about it is built.
 3. **Vamos Espoo** (diakonissalaitos.fi/vamos/espoo). Ages 16–29, free, coaching, no referral. Not a
    mental-health service by its own page. Lowest priority; it may be only a line on Ohjaamotalo's
    entry.
