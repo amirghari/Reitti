@@ -1482,3 +1482,26 @@ the reviewers approve or when Amir says "merge".
 
 Recorded in `CLAUDE.md` under "Merging, and what stays Amir's". The rule was written down here for
 the first time: the phrase "a human merges" it was meant to replace was not in this repository.
+
+---
+
+## D-46 🩺 Three candidate services, recorded and not added
+
+**Date.** 2026-12-09. **Source.** Amir: "Record only, add nothing." **Status.** Candidates waiting
+for clinician review. None is in the directory or on any step, and none has been verified: the
+facts below are as Amir gave them, not read at source. Verification starts only on his word.
+
+1. **Miessakit ry** (miessakit.fi). Men's wellbeing: peer groups in many cities and online, a
+   programme for immigrant men, and two online groups in English (divorce; fathers). Talking
+   support, not crisis help. **To check later:** which services are free, and the exact languages.
+2. **Ohjaamotalo Espoo** (espoo.fi/fi/ohjaamotalo-0). For under-30s from Espoo and Kauniainen; a
+   walk-in point in Leppävaara, Lintuvaarantie 2. Its page lists "Walk in terapiaa Ohjaamotalolla"
+   with no details. Probably `role: route` (D-14). It belongs with the Espoo walk-in question
+   already with the clinical reviewer, asked with the proposed Helsinki Mieppi entry (whether the
+   Espoo and Vantaa–Kerava walk-ins should follow it).
+3. **Vamos Espoo** (diakonissalaitos.fi/vamos/espoo). Ages 16–29, free, coaching, no referral. Not a
+   mental-health service by its own page. Lowest priority; it may be only a line on Ohjaamotalo's
+   entry.
+
+**Why recorded, not added.** Nothing goes in the directory without clinician review (CLAUDE.md;
+D-15 is the worked example). Open item C12 tracks them.
