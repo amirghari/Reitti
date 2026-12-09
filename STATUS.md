@@ -1,4 +1,4 @@
-# Status, Reitti / Mielenreitti (updated 3.12.2026)
+# Status, Reitti / Mielenreitti (updated 9.12.2026)
 
 ## 0. From "Mielenreitti status" (https://claude.ai/artifact/XcVQUkZ1bW5MJF7qfX8UJB), read 24.11.2026 (rev 66)
 For the Reitti builder. Ticked on the page when done.
@@ -34,6 +34,8 @@ For the Reitti builder. Ticked on the page when done.
 - [x] ~~Refresh job with the monthly source check, after Kela answers~~ Closed 20.11 as it stands (Amir): Kela answered 11.11 that it cannot hand the psychotherapy providers' details to an outside party, so there is no Kela data and no automated reading of its provider search; therapist entries come only from the therapists themselves. Nothing replaces it yet; the nearest successor (each therapist re-confirms on a cycle, plus a JulkiTerhikki licence check by hand) is a proposal only. open-items L3 and E19 (#44, merged; docs only, nothing deployed)
 - [ ] Before the first real professional page: Vercel Pro and the GitHub Actions deploy, with the privacy notice's hosting lines updated in the same PR
 - [ ] Later, not now: the pool counter, the share-code service
+
+- [x] Three candidate services recorded, not added (Amir, 9.12): Miessakit ry, Ohjaamotalo Espoo, Vamos Espoo as D-46 and C12. #52 merged (bc8cf5e), docs only. Verification waits for Amir's word; adding waits for clinician review
 
 ## 1. Waiting on Amir
 - **Deployed 3.12 on Amir's word:** #49, #50, #51 (2052655). Review line live on home, /about, /partners in en/fi/sv; crisis + "shown above" tests 32/32 live.
