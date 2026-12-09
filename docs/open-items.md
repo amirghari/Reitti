@@ -8,7 +8,8 @@ me, or is engineering that was planned and has not been built.*
 recently, an outside review of the live site. Four partial lists is how something falls between
 them. This is the one list; the others link here rather than repeating themselves.
 
-**Last reconciled:** 2026-11-20, when Kela answered: L3's Kela half answered, E19 (the refresh job) closed.
+**Last reconciled:** 2026-12-09, adding C12 (three candidate services, recorded only).
+Previously 2026-11-20, when Kela answered: L3's Kela half answered, E19 (the refresh job) closed.
 Previously 2026-09-21, when MIELI answered: section 1b closed entirely (M1–M4).
 extended). Previously 2026-09-18, twice: after the rename to Mielenreitti (B3 closed, B8 opened), and
 after finding MIELI closed its English crisis line (M1 revised, C1 now 15 entries, D-21).
@@ -37,6 +38,7 @@ so; the engineering has run ahead of it for two weeks.
 | C9 | All machine-drafted Finnish and Swedish clinical copy | build | Marked `machine-drafted-needs-clinician-signoff`; needs a native speaker as well |
 | C10 | Band thresholds, deep-dive triggers, reflection copy | test catalog | Carried over from V1 and never closed |
 | C11 | **The milestone copy between questionnaire parts**, in all three languages | D-30 | "Your first answers point us to look closer at worry and tension." It describes the funnel, not the person, and it is listed under `_provisional` in each `clinical/` bundle until signed off. A test keeps that list equal to the keys that exist |
+| C12 | **Three candidate services, recorded and not added** (Amir, 9.12.2026) | D-46 | Miessakit ry (men's peer groups, incl. two online groups in English; talking support, not crisis), Ohjaamotalo Espoo (under-30s, walk-in in Leppävaara; probably `route`; goes with the Espoo walk-in question already with the reviewer, asked with a proposed Helsinki Mieppi entry kept outside this repository) and Vamos Espoo (16–29 coaching; lowest priority, perhaps a line on Ohjaamotalo's entry). Not in the directory or on any step, and not verified: verification waits for Amir's word, adding waits for clinician review |
 
 ---
 
