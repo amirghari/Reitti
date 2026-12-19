@@ -129,20 +129,19 @@ For the Reitti builder. Ticked on the page when done.
 - InfoFinland still lists MIELI's closed English line (Amir to report).
 
 <!-- liveness:start (written daily by .github/workflows/directory-liveness.yml; not edited by hand) -->
-## Directory links, daily check: 2026-12-18
+## Directory links, daily check: 2026-12-19
 
-**5 of 26 addresses did not answer 200** at 10:13 UTC ([run](https://github.com/amirghari/Reitti/actions/runs/50273675196)). Not blocking (D-7); each needs a person to look.
+**4 of 26 addresses did not answer 200** at 09:46 UTC ([run](https://github.com/amirghari/Reitti/actions/runs/50472416742)). Not blocking (D-7); each needs a person to look.
 
 | Service | Answer | Failing since | Usually means |
 |---|---|---|---|
 | terapianavigaattori | 403 | 2026-11-12 | the site refused an automated request from GitHub; open it in a browser to check |
 | sekasin | 403 | 2026-11-12 | the site refused an automated request from GitHub; open it in a browser to check |
-| finfami-uusimaa | 502 | 2026-12-18 | server error at their end; check by hand if it lasts |
 | 7cups | 403 | 2026-11-12 | the site refused an automated request from GitHub; open it in a browser to check |
 | interventionavigaattori | 403 | 2026-11-12 | the site refused an automated request from GitHub; open it in a browser to check |
 
 If this date is not today, the daily check did not run: look at the workflow.
-<!-- liveness-data {"day":"2026-12-18","failing":{"terapianavigaattori":{"status":403,"since":"2026-11-12"},"sekasin":{"status":403,"since":"2026-11-12"},"finfami-uusimaa":{"status":502,"since":"2026-12-18"},"7cups":{"status":403,"since":"2026-11-12"},"interventionavigaattori":{"status":403,"since":"2026-11-12"}}} -->
+<!-- liveness-data {"day":"2026-12-19","failing":{"terapianavigaattori":{"status":403,"since":"2026-11-12"},"sekasin":{"status":403,"since":"2026-11-12"},"7cups":{"status":403,"since":"2026-11-12"},"interventionavigaattori":{"status":403,"since":"2026-11-12"}}} -->
 <!-- liveness:end -->
 
 <!-- reverify:start (written monthly by .github/workflows/directory-reverify.yml; not edited by hand) -->
