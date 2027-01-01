@@ -145,9 +145,9 @@ If this date is not today, the daily check did not run: look at the workflow.
 <!-- liveness:end -->
 
 <!-- reverify:start (written monthly by .github/workflows/directory-reverify.yml; not edited by hand) -->
-## Directory re-verification, monthly: 2026-12-01
+## Directory re-verification, monthly: 2027-01-01
 
-Checked at 23:27 UTC ([run](https://github.com/amirghari/Reitti/actions/runs/46769850569)): 0 changed, 4 to read by hand, 19 hold. Nothing is re-dated by this job: a person re-reads each flagged page, updates the entry and re-dates it.
+Checked at 13:23 UTC ([run](https://github.com/amirghari/Reitti/actions/runs/53144570629)): 0 changed, 4 to read by hand, 19 hold. Nothing is re-dated by this job: a person re-reads each flagged page, updates the entry and re-dates it.
 
 ### Changed: re-read these (0)
 
@@ -170,9 +170,9 @@ kela-kuntoutuspsykoterapia, mielenterveystalo-omahoito, hus-nettiterapiat, healt
 - mieli-sv: holds (https://mieli.fi/sv/stod-och-hjalp/kristelefon/)
 - emergency: answered 403, read it by hand (https://112.fi/ekasikirja-hatakeskuspaivystajan-tyopaiva)
 
-### Checked more than 40 days ago (0)
+### Checked more than 40 days ago (23)
 
-None.
+terapianavigaattori (2026-11-12), mielenterveystalo-omahoito (2026-11-12), hus-nettiterapiat (2026-11-12), health-station (2026-11-12), yths (2026-11-12), tukinet (2026-11-12), mieli-kriisichat (2026-11-12), mieli-chat-en (2026-11-12), mieli-kristelefonen (2026-11-12), arligt-talat (2026-11-12), sekasin (2026-11-12), valoa-chat (2026-11-12), suomen-klubitalot (2026-11-12), finfami-uusimaa (2026-11-12), kirkon-keskusteluapu (2026-11-12), nyyti-mind-matters (2026-11-12), nyyti-life-skills (2026-11-12), nyyti-mental-health-info (2026-11-12), nyyti-groups (2026-11-12), nyyti-support-discussion (2026-11-12), 7cups (2026-11-12), kela-kuntoutuspsykoterapia (2026-11-14), interventionavigaattori (2026-11-17)
 
 If this month is not the current one, the monthly job did not run: look at the workflow.
 <!-- reverify:end -->
